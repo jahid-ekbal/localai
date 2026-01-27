@@ -1,0 +1,786 @@
+{
+  "name": "localai",
+  "icon": "media/icon.png",
+  "author": "LocalAI Dev",
+  "version": "1.3.30",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/localai/localai"
+  },
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "bugs": {
+    "url": "https://github.com/localai/localai/issues",
+    "email": "support@localai.dev"
+  },
+  "homepage": "https://localai.dev",
+  "qna": "https://github.com/localai/localai/issues/new/choose",
+  "license": "Apache-2.0",
+  "displayName": "LocalAI - AI Assistant for VS Code",
+  "pricing": "Free",
+  "description": "Powerful LocalAI assistant for code editing, chat, and refactoring in VS Code",
+  "publisher": "LocalAI",
+  "engines": {
+    "vscode": "^1.70.0",
+    "node": ">=20.19.0"
+  },
+  "engine-strict": true,
+  "galleryBanner": {
+    "color": "#1E1E1E",
+    "theme": "dark"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages",
+    "Education",
+    "Machine Learning",
+    "Snippets"
+  ],
+  "keywords": [
+    "chatgpt",
+    "cline",
+    "roo",
+    "github",
+    "copilot",
+    "claude",
+    "mistral",
+    "codestral",
+    "ai"
+  ],
+  "activationEvents": [
+    "onUri",
+    "onStartupFinished",
+    \"onView:localaiGUIView\"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "filenames": [
+          "config.json",
+          ".localarc.json"
+        ],
+        "id": "jsonc"
+      },
+      {
+        "id": "promptLanguage",
+        "extensions": [
+          ".prompt"
+        ],
+        "aliases": [
+          "Prompt Language"
+        ],
+        "configuration": "./prompt-file-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "promptLanguage",
+        "scopeName": "source.prompt",
+        "path": "./media/prompt.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "LocalAI",
+      "properties": {
+        "localai.telemetryEnabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "LocalAI collects anonymous usage data, cleaned of PII, to help us improve the product for our users. Read more at [docs.localai.dev › Telemetry](https://docs.localai.dev/telemetry).",
+          "markdownDeprecationMessage": "This setting is deprecated and will be removed in a later version. Please use the _Telemetry > Allow Anonymous Telemetry_ setting in the extension's User Settings page.",
+          "deprecationMessage": "Please use the _Telemetry > Allow Anonymous Telemetry_ setting in the extension's User Settings page."
+        },
+        "localai.showInlineTip": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inline suggestion to use the LocalAI keyboard shortcuts (e.g. \"Cmd/Ctrl L to select code, Cmd/Ctrl I to edit\")."
+        },
+        "localai.disableQuickFix": {
+          "type": "boolean",
+          "default": false,
+          "description": "Disable the quick fix feature."
+        },
+        "localai.enableQuickActions": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Enable the experimental Quick Actions feature. Read our walkthrough to learn about configuration and how to share feedback: [docs.localai.dev › Walkthrough: Quick Actions (experimental)](https://docs.localai.dev/customize/deep-dives/vscode-actions#quick-actions)"
+        },
+        "localai.enableTabAutocomplete": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable LocalAI's tab autocomplete feature. Read our walkthrough to learn about configuration and how to share feedback: [docs.localai.dev › Walkthrough: Tab Autocomplete (beta)](https://docs.localai.dev/features/tab-autocomplete)"
+        },
+        "localai.enableNextEdit": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable LocalAI's next edit feature. Read our docs to learn about configuration and how to share feedback: [docs.localai.dev › Features › Autocomplete › Next Edit (experimental)](https://docs.localai.dev/features/autocomplete/next-edit)"
+        },
+        "localai.pauseTabAutocompleteOnBattery": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Pause LocalAI's tab autocomplete feature when your battery is low."
+        },
+        "localai.pauseCodebaseIndexOnStart": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Pause LocalAI's codebase index on start."
+        },
+        "localai.enableConsole": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Enable a console to log and explore model inputs and outputs. It can be found in the bottom panel."
+        },
+        "localai.remoteConfigServerUrl": {
+          "type": "string",
+          "default": null,
+          "markdownDescription": "If your team is set up to use shared configuration, enter the server URL here and your user token below to enable automatic syncing."
+        },
+        "localai.userToken": {
+          "type": "string",
+          "default": null,
+          "markdownDescription": "If your team is set up to use shared configuration, enter your user token here and your server URL above to enable automatic syncing."
+        },
+        "localai.remoteConfigSyncPeriod": {
+          "type": "number",
+          "default": 60,
+          "description": "The period of time in minutes between automatic syncs."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "localai.applyCodeFromChat",
+        "category": "LocalAI",
+        "title": "Apply code from chat",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.acceptDiff",
+        \"category\": \"LocalAI\",
+        "title": "Accept Diff",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.rejectDiff",
+        \"category\": \"LocalAI\",
+        "title": "Reject Diff",
+        "group": "LocalAI",
+        "icon": "$(stop)"
+      },
+      {
+        \"command\": \"localai.acceptVerticalDiffBlock",
+        \"category\": \"LocalAI\",
+        "title": "Accept Vertical Diff Block",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.rejectVerticalDiffBlock",
+        \"category\": \"LocalAI\",
+        "title": "Reject Vertical Diff Block",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.focusEdit",
+        \"category\": \"LocalAI\",
+        "title": "Add to Edit",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.focusContinueInput",
+        \"category\": \"LocalAI\",
+        "title": "Add Highlighted Code to Context and Clear Chat",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.focusContinueInputWithoutClear",
+        \"category\": \"LocalAI\",
+        "title": "Add to Chat",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.debugTerminal",
+        \"category\": \"LocalAI\",
+        "title": "Debug Terminal",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.exitEditMode",
+        \"category\": \"LocalAI\",
+        "title": "Exit Edit Mode",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.openConfigPage",
+        \"category\": \"LocalAI\",
+        "title": "Open Settings",
+        "icon": "$(gear)",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.toggleTabAutocompleteEnabled",
+        \"category\": \"LocalAI\",
+        "title": "Toggle Autocomplete Enabled",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.forceAutocomplete",
+        "title": "LocalAI: Force Autocomplete",
+        \"category\": \"LocalAI\"
+      },
+      {
+        \"command\": \"localai.selectFilesAsContext",
+        \"category\": \"LocalAI\",
+        "title": "Select Files as Context",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.newSession",
+        \"category\": \"LocalAI\",
+        "title": "New Session",
+        "icon": "$(add)",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.shareSession",
+        \"category\": \"LocalAI\",
+        "title": "Share Current Chat Session as Markdown",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.viewHistory",
+        \"category\": \"LocalAI\",
+        "title": "View History",
+        "icon": "$(history)",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.viewLogs",
+        \"category\": \"LocalAI\",
+        "title": "View Logs",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.clearConsole",
+        \"category\": \"LocalAI\",
+        "title": "Clear Console",
+        "icon": "$(clear-all)",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.navigateTo",
+        \"category\": \"LocalAI\",
+        "title": "Navigate to a path",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.writeCommentsForCode",
+        \"category\": \"LocalAI\",
+        "title": "Write Comments for this Code",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.writeDocstringForCode",
+        \"category\": \"LocalAI\",
+        "title": "Write a Docstring for this Code",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.fixCode",
+        \"category\": \"LocalAI\",
+        "title": "Fix this Code",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.optimizeCode",
+        \"category\": \"LocalAI\",
+        "title": "Optimize this Code",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.fixGrammar",
+        \"category\": \"LocalAI\",
+        "title": "Fix Grammar / Spelling",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.codebaseForceReIndex",
+        \"category\": \"LocalAI\",
+        "title": "Codebase Force Re-Index",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.rebuildCodebaseIndex",
+        \"category\": \"LocalAI\",
+        "title": "Rebuild codebase index",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.docsIndex",
+        \"category\": \"LocalAI\",
+        "title": "Docs Index",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.docsReIndex",
+        \"category\": \"LocalAI\",
+        "title": "Docs Force Re-Index",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.focusContinueInput",
+        \"category\": \"LocalAI\",
+        "title": "Focus Continue Chat",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.enterEnterpriseLicenseKey",
+        \"category\": \"LocalAI\",
+        "title": "Enter Enterprise License Key",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.toggleNextEditEnabled",
+        "title": "LocalAI: Toggle Next Edit"
+      },
+      {
+        \"command\": \"localai.nextEditWindow.hideNextEditSuggestion",
+        \"category\": \"LocalAI\",
+        "title": "Hide Next Edit Suggestion"
+      },
+      {
+        \"command\": \"localai.nextEditWindow.acceptNextEditSuggestion",
+        \"category\": \"LocalAI\",
+        "title": "Accept Next Edit Suggestion"
+      },
+      {
+        \"command\": \"localai.forceNextEdit",
+        \"category\": \"LocalAI\",
+        "title": "LocalAI: Force Next Edit"
+      },
+      {
+        \"command\": \"localai.acceptJump",
+        \"category\": \"LocalAI\",
+        "title": "LocalAI: Accept Jump Suggestion"
+      },
+      {
+        \"command\": \"localai.rejectJump",
+        \"category\": \"LocalAI\",
+        "title": "LocalAI: Reject Jump Suggestion"
+      },
+      {
+        \"command\": \"localai.generateRule",
+        \"category\": \"LocalAI\",
+        "title": "Generate Rule",
+        "group": "LocalAI"
+      },
+      {
+        \"command\": \"localai.openInNewWindow",
+        \"category\": \"LocalAI\",
+        "title": "Open in new window",
+        "group": "LocalAI"
+      }
+    ],
+    "keybindings": [
+      {
+        \"command\": \"localai.focusContinueInput",
+        "mac": "cmd+l",
+        "key": "ctrl+l"
+      },
+      {
+        \"command\": \"localai.focusContinueInputWithoutClear",
+        "mac": "cmd+shift+l",
+        "key": "ctrl+shift+l"
+      },
+      {
+        \"command\": \"localai.acceptDiff",
+        "mac": "shift+cmd+enter",
+        "key": "shift+ctrl+enter",
+        "when": "LocalAI.diffVisible"
+      },
+      {
+        \"command\": \"localai.rejectDiff",
+        "mac": "shift+cmd+backspace",
+        "key": "shift+ctrl+backspace",
+        "when": "LocalAI.diffVisible"
+      },
+      {
+        \"command\": \"localai.rejectDiff",
+        "mac": "cmd+z",
+        "key": "ctrl+z",
+        "when": "LocalAI.diffVisible"
+      },
+      {
+        \"command\": \"localai.quickEditHistoryUp",
+        "mac": "up",
+        "key": "up",
+        "when": "false && continue.quickEditHistoryFocused"
+      },
+      {
+        \"command\": \"localai.quickEditHistoryDown",
+        "mac": "down",
+        "key": "down",
+        "when": "false && continue.quickEditHistoryFocused"
+      },
+      {
+        \"command\": \"localai.acceptVerticalDiffBlock",
+        "mac": "alt+cmd+y",
+        "key": "alt+ctrl+y"
+      },
+      {
+        \"command\": \"localai.rejectVerticalDiffBlock",
+        "mac": "alt+cmd+n",
+        "key": "alt+ctrl+n"
+      },
+      {
+        \"command\": \"localai.focusEdit",
+        "title": "Edit code with natural language",
+        "mac": "cmd+i",
+        "key": "ctrl+i"
+      },
+      {
+        \"command\": \"localai.exitEditMode",
+        "mac": "escape",
+        "key": "escape",
+        "when": "LocalAI.inEditMode && editorFocus"
+      },
+      {
+        \"command\": \"localai.debugTerminal",
+        "mac": "cmd+shift+r",
+        "key": "ctrl+shift+r"
+      },
+      {
+        \"command\": \"localai.openInNewWindow",
+        "mac": "cmd+k cmd+m",
+        "key": "ctrl+k ctrl+m",
+        "when": "!terminalFocus"
+      },
+      {
+        \"command\": \"localai.toggleTabAutocompleteEnabled",
+        "mac": "cmd+k cmd+a",
+        "key": "ctrl+k ctrl+a",
+        "when": "!terminalFocus"
+      },
+      {
+        \"command\": \"localai.forceAutocomplete",
+        "key": "ctrl+alt+space",
+        "mac": "cmd+alt+space",
+        "when": "editorTextFocus && !editorHasSelection && !editorReadOnly && !inSnippetMode"
+      },
+      {
+        \"command\": \"localai.applyCodeFromChat",
+        "mac": "alt+a",
+        "key": "alt+a"
+      },
+      {
+        \"command\": \"localai.toggleNextEditEnabled",
+        "key": "ctrl+k ctrl+n",
+        "mac": "cmd+k cmd+n",
+        "when": "editorTextFocus"
+      },
+      {
+        \"command\": \"localai.nextEditWindow.hideNextEditSuggestion",
+        "key": "escape",
+        "when": "editorTextFocus && nextEditWindowActive && !continue.jumpDecorationVisible"
+      },
+      {
+        \"command\": \"localai.nextEditWindow.acceptNextEditSuggestion",
+        "key": "tab",
+        "when": "editorTextFocus && nextEditWindowActive && !continue.jumpDecorationVisible"
+      },
+      {
+        \"command\": \"localai.acceptJump",
+        "key": "tab",
+        "when": "editorTextFocus && continue.jumpDecorationVisible"
+      },
+      {
+        \"command\": \"localai.rejectJump",
+        "key": "escape",
+        "when": "editorTextFocus && continue.jumpDecorationVisible"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "LocalAI.continueSubMenu",
+        "label": "LocalAI"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          \"command\": \"localai.focusContinueInput"
+        },
+        {
+          \"command\": \"localai.focusContinueInputWithoutClear"
+        },
+        {
+          \"command\": \"localai.debugTerminal"
+        },
+        {
+          \"command\": \"localai.newSession"
+        },
+        {
+          \"command\": \"localai.enterEnterpriseLicenseKey"
+        },
+        {
+          \"command\": \"localai.generateRule"
+        },
+        {
+          \"command\": \"localai.openInNewWindow"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "LocalAI.continueSubMenu",
+          "group": "0_acontinue"
+        }
+      ],
+      "editor/title/run": [
+        {
+          \"command\": \"localai.rejectDiff",
+          "group": "LocalAI",
+          "when": "LocalAI.streamingDiff"
+        }
+      ],
+      "LocalAI.continueSubMenu": [
+        {
+          \"command\": \"localai.focusContinueInputWithoutClear",
+          "group": "LocalAI"
+        },
+        {
+          \"command\": \"localai.focusEdit",
+          "group": "LocalAI",
+          "when": "!editorReadonly"
+        }
+      ],
+      "explorer/context": [
+        {
+          \"command\": \"localai.selectFilesAsContext",
+          "group": "1_debug@1"
+        }
+      ],
+      "view/title": [
+        {
+          \"command\": \"localai.newSession",
+          "group": "navigation@1",
+          "when": "view == continue.continueGUIView"
+        },
+        {
+          \"command\": \"localai.viewHistory",
+          "group": "navigation@2",
+          "when": "view == continue.continueGUIView"
+        },
+        {
+          \"command\": \"localai.openConfigPage",
+          "group": "navigation@4",
+          "when": "view == continue.continueGUIView"
+        },
+        {
+          \"command\": \"localai.clearConsole",
+          "group": "navigation@1",
+          "when": "view == continue.continueConsoleView"
+        }
+      ],
+      "editor/title": [
+        {
+          \"command\": \"localai.newSession",
+          "group": "navigation@1",
+          "when": "activeWebviewPanelId == continue.continueGUIView"
+        },
+        {
+          \"command\": \"localai.viewHistory",
+          "group": "navigation@2",
+          "when": "activeWebviewPanelId == continue.continueGUIView"
+        }
+      ],
+      "terminal/context": [
+        {
+          \"command\": \"localai.debugTerminal",
+          "group": "navigation@top"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "LocalAI",
+          "title": "LocalAI",
+          "icon": "media/sidebar-icon.png"
+        }
+      ],
+      "panel": [
+        {
+          "id": "LocalAIConsole",
+          "title": "LocalAI Console",
+          "icon": "$(window)"
+        }
+      ]
+    },
+    "views": {
+      "LocalAI": [
+        {
+          "type": "webview",
+          "id": "localai.localaiGUIView",
+          "name": "LocalAI",
+          "icon": "media/sidebar-icon.png",
+          "visibility": "visible"
+        }
+      ],
+      "LocalAIConsole": [
+        {
+          "type": "webview",
+          "id": "localai.localaiConsoleView",
+          "name": "LocalAI Console",
+          "icon": "$(window)",
+          "visibility": "visible",
+          "when": "config.localai.enableConsole"
+        }
+      ]
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": "**/.continue*/config.json",
+        "url": "./config_schema.json"
+      },
+      {
+        "fileMatch": ".localarc.json",
+        "url": "./continue_rc_schema.json"
+      },
+      {
+        "fileMatch": "**/config.yaml",
+        "url": "./config-yaml-schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "esbuild-base": "node scripts/esbuild.js",
+    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "esbuild": "npm run esbuild-base -- --sourcemap",
+    "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
+    "esbuild-notify": "npm run esbuild-base -- --sourcemap --notify",
+    "esbuild:visualize": "esbuild-visualizer --metadata ./build/meta.json --filename ./build/stats.html --open",
+    "tsc": "tsc -p ./",
+    "tsc:check": "tsc -p ./ --noEmit",
+    "tsc-watch": "tsc -watch -p ./",
+    "rebuild": "electron-rebuild -v 19.1.8 node-pty",
+    "lint": "eslint src --ext ts",
+    "lint:fix": "eslint . --ext ts --fix",
+    "test": "vitest run",
+    "vitest": "vitest run",
+    "write-build-timestamp": "node scripts/write-build-timestamp.js",
+    "prepackage": "node scripts/prepackage.js",
+    "package": "node scripts/package.js",
+    "package-all": "node scripts/package-all.js",
+    "package:pre-release": "node scripts/package.js --pre-release",
+    "build:rust": "cargo-cp-artifact -ac sync sync.node -- cargo build --manifest-path ../../sync/Cargo.toml --message-format=json-render-diagnostics",
+    "build-debug:rust": "npm run build:rust --",
+    "build-release:rust": "npm run build:rust -- --release",
+    "e2e:compile": "tsc -p ./tsconfig.e2e.json",
+    "e2e:build": "npm --prefix ../../gui run build && npm run package",
+    "e2e:create-storage": "mkdir -p ./e2e/storage",
+    "e2e:get-chromedriver": "extest get-chromedriver --storage ./e2e/storage --code_version 1.95.0",
+    "e2e:get-vscode": "extest get-vscode --storage ./e2e/storage --code_version 1.95.0",
+    "e2e:sign-vscode": "codesign --entitlements entitlements.plist --deep --force -s - './e2e/storage/Visual Studio Code.app'",
+    "e2e:copy-vsix": "chmod +x ./e2e/get-latest-vsix.sh && bash ./e2e/get-latest-vsix.sh",
+    "e2e:install-vsix": "extest install-vsix -f ./e2e/vsix/continue.vsix --extensions_dir ./e2e/.test-extensions --storage ./e2e/storage",
+    "e2e:install-extensions": "extest install-from-marketplace ms-vscode-remote.remote-ssh --extensions_dir ./e2e/.test-extensions --storage ./e2e/storage && extest install-from-marketplace ms-vscode-remote.remote-containers --extensions_dir ./e2e/.test-extensions --storage ./e2e/storage && extest install-from-marketplace ms-vscode-remote.remote-wsl --extensions_dir ./e2e/.test-extensions --storage ./e2e/storage",
+    "e2e:test": "NODE_ENV=e2e extest run-tests ${TEST_FILE:-'./e2e/_output/tests/*.test.js'} --code_settings settings.json --extensions_dir ./e2e/.test-extensions --storage ./e2e/storage",
+    "e2e:clean": "rm -rf ./e2e/_output ./e2e/storage",
+    "e2e:all": "npm run e2e:build && npm run e2e:compile && npm run e2e:create-storage && npm run e2e:get-chromedriver && npm run e2e:get-vscode && npm run e2e:sign-vscode && npm run e2e:copy-vsix && npm run e2e:install-vsix && npm run e2e:install-extensions && CONTINUE_GLOBAL_DIR=e2e/test-continue npm run e2e:test && npm run e2e:clean",
+    "e2e:all-non-mac": "npm run e2e:build && npm run e2e:compile && npm run e2e:create-storage && npm run e2e:get-chromedriver && npm run e2e:get-vscode && npm run e2e:copy-vsix && npm run e2e:install-vsix && npm run e2e:install-extensions && CONTINUE_GLOBAL_DIR=e2e/test-continue npm run e2e:test && npm run e2e:clean",
+    "e2e:recompile-extension": "npm run package && npm run e2e:compile && npm run e2e:copy-vsix && npm run e2e:install-vsix && npm run e2e:install-extensions && CONTINUE_GLOBAL_DIR=e2e/test-continue npm run e2e:test && npm run e2e:clean",
+    "e2e:rebuild-gui": "rm -rf gui && cp -r ../../gui/dist gui && npm run package && npm run e2e:copy-vsix && npm run e2e:install-vsix && npm run e2e:install-extensions && CONTINUE_GLOBAL_DIR=e2e/test-continue npm run e2e:test && npm run e2e:clean",
+    "e2e:quick": "npm run e2e:compile && CONTINUE_GLOBAL_DIR=e2e/test-continue npm run e2e:test && npm run e2e:clean",
+    "e2e:ci:download": "npm run e2e:create-storage && npm run e2e:get-chromedriver && npm run e2e:get-vscode",
+    "e2e:ci:run": "npm run e2e:compile && npm run e2e:copy-vsix && npm run e2e:install-vsix && npm run e2e:install-extensions && CONTINUE_GLOBAL_DIR=e2e/test-continue npm run e2e:test",
+    "e2e:ci:run-yaml": "npm run e2e:compile && npm run e2e:copy-vsix && npm run e2e:install-vsix && npm run e2e:install-extensions && CONTINUE_GLOBAL_DIR=e2e/test-continue-yaml npm run e2e:test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.6.4",
+    "@nestjs/common": "^11.0.16",
+    "@openapitools/openapi-generator-cli": "^2.23.1",
+    "@types/chai": "^5.0.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/follow-redirects": "^1.14.4",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "16.x",
+    "@types/node-fetch": "^2.6.12",
+    "@types/react-dom": "^18.2.4",
+    "@types/request": "^2.48.8",
+    "@types/uuid": "^10.0.0",
+    "@types/vscode": "1.70",
+    "@types/ws": "^8.5.4",
+    "@typescript-eslint/eslint-plugin": "^5.45.0",
+    "@vscode/vsce": "^2.22.0",
+    "cargo-cp-artifact": "^0.1",
+    "chai": "^4.5.0",
+    "esbuild": "0.17.19",
+    "esbuild-visualizer": "^0.6.0",
+    "eslint": "^8.28.0",
+    "json-schema-to-typescript": "^12.0.0",
+    "ovsx": "^0.8.3",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.6.3",
+    "vite": "^4.5.14",
+    "vscode-extension-tester": "^8.14.1"
+  },
+  "dependencies": {
+    "@localai-dev/config-types": "file:../../packages/config-types",
+    "@localai-dev/fetch": "file:../../packages/fetch",
+    "@electron/rebuild": "^3.2.10",
+    "@reduxjs/toolkit": "^1.9.3",
+    "@vscode/ripgrep": "^1.15.9",
+    "axios": "^1.13.1",
+    "core": "file:../../core",
+    "cors": "^2.8.5",
+    "dbinfoz": "^0.14.0",
+    "diff": "^7.0.0",
+    "downshift": "^7.6.0",
+    "express": "^4.18.2",
+    "fkill": "^8.1.0",
+    "follow-redirects": "^1.15.4",
+    "handlebars": "^4.7.8",
+    "highlight.js": "^11.7.0",
+    "highlightable": "^1.3.0-beta.0",
+    "http-proxy": "^1.18.1",
+    "http-proxy-agent": "^7.0.0",
+    "http-proxy-middleware": "^2.0.9",
+    "https-proxy-agent": "^7.0.2",
+    "ignore": "^5.3.0",
+    "jsdom": "^24.0.0",
+    "lru-cache": "^11.2.4",
+    "minisearch": "^7.0.0",
+    "mocha": "^11.7.5",
+    "monaco-editor": "^0.55.1",
+    "monaco-vscode-textmate-theme-converter": "^0.1.7",
+    "ncp": "^2.0.0",
+    "node-fetch": "^3.3.2",
+    "node-machine-id": "^1.1.12",
+    "posthog-node": "^3.6.3",
+    "react-markdown": "^8.0.7",
+    "react-redux": "^8.0.5",
+    "read-last-lines": "^1.8.0",
+    "request": "^2.88.2",
+    "socket.io-client": "^4.7.2",
+    "strip-ansi": "^7.1.0",
+    "svg-builder": "^2.0.0",
+    "systeminformation": "^5.27.14",
+    "tailwindcss": "^3.3.2",
+    "undici": "^6.21.3",
+    "uuid": "^9.0.1",
+    "uuidv4": "^6.2.13",
+    "vectordb": "0.4.20",
+    "vitest": "^3.1.4",
+    "vscode-languageclient": "^8.0.2",
+    "ws": "^8.13.0",
+    "yarn": "^1.22.21"
+  },
+  "overrides": {
+    "vitest": {
+      "@types/node": "^16.18.119"
+    }
+  }
+}
