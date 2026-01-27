@@ -2,7 +2,8 @@
 
 <div align="center">
 
-![Uploading ChatGPT Image Jan 27, 2026, 04_56_59 PM.png…]()
+<img width="1536" height="1024" alt="ChatGPT Image Jan 27, 2026, 04_56_59 PM" src="https://github.com/user-attachments/assets/ba9a2d41-3adc-40ca-8a6a-c3b8b5cd4b62" />
+
 
 
 </div>
