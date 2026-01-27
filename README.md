@@ -2,7 +2,8 @@
 
 <div align="center">
 
-![LocalAI logo](media/readme.png)
+![Uploading ChatGPT Image Jan 27, 2026, 04_56_59 PM.png…]()
+
 
 </div>
 
